@@ -248,6 +248,10 @@ function annotationcommand_adapter_process_command() {
     $output
   );
   $commandData->setIncludeOptionsInArgs($command['add-options-to-arguments']);
+  // annotated-command 4.9 and later expect the caller to provide the
+  // formatter options, and fail on null without them. 2.x creates its own
+  // in process() and replaces this one, so setting it here is safe for both.
+  $commandData->setFormatterOptions(new FormatterOptions($annotationData->getArrayCopy(), $input->getOptions()));
   $names = annotationcommand_adapter_command_names($command);
 
   // For now, the only thing that can be injected is the InputInterface.
