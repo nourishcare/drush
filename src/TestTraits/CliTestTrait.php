@@ -93,8 +93,19 @@ trait CliTestTrait
     {
         try {
             // Process uses a default timeout of 60 seconds, set it to 0 (none).
-            $this->process = new Process($command, $cd, $env, $input, 0);
-            $this->process->inheritEnvironmentVariables(true);
+            // Symfony Process 4.2+ takes a string command line through
+            // fromShellCommandline(); 5.x no longer accepts a string in the
+            // constructor and has no inheritEnvironmentVariables(), as it
+            // always inherits them.
+            // A string class name, not Process::class, which needs PHP 5.5.
+            if (method_exists('Symfony\Component\Process\Process', 'fromShellCommandline')) {
+                $this->process = Process::fromShellCommandline($command, $cd, $env, $input, 0);
+            } else {
+                $this->process = new Process($command, $cd, $env, $input, 0);
+            }
+            if (method_exists($this->process, 'inheritEnvironmentVariables')) {
+                $this->process->inheritEnvironmentVariables(true);
+            }
             if ($this->timeout) {
                 $this->process->setTimeout($this->timeout)
                 ->setIdleTimeout($this->idleTimeout);

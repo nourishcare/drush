@@ -121,6 +121,9 @@ class DrushHelpCommand extends BaseCommand {
 
       $output->page($messages);
     }
+
+    // Symfony Console 5 requires an int; 4.x and earlier treated null as 0.
+    return 0;
   }
 
 }
