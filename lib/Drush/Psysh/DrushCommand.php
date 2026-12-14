@@ -109,6 +109,9 @@ class DrushCommand extends BaseCommand {
     else {
       $output->page(drush_backend_get_result());
     }
+
+    // Symfony Console 5 requires an int; 4.x and earlier treated null as 0.
+    return 0;
   }
 
   /**

@@ -97,7 +97,8 @@ trait CliTestTrait
             // fromShellCommandline(); 5.x no longer accepts a string in the
             // constructor and has no inheritEnvironmentVariables(), as it
             // always inherits them.
-            if (method_exists(Process::class, 'fromShellCommandline')) {
+            // A string class name, not Process::class, which needs PHP 5.5.
+            if (method_exists('Symfony\Component\Process\Process', 'fromShellCommandline')) {
                 $this->process = Process::fromShellCommandline($command, $cd, $env, $input, 0);
             } else {
                 $this->process = new Process($command, $cd, $env, $input, 0);
