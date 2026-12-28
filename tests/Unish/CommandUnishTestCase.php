@@ -178,7 +178,15 @@ abstract class CommandUnishTestCase extends UnishTestCase {
 
     try {
       // Process uses a default timeout of 60 seconds, set it to 0 (none).
-      $this->process = new Process($command, $cd, NULL, $input, 0);
+      // Symfony Process 4.2+ takes a string command line through
+      // fromShellCommandline(); 5.x no longer accepts one in the constructor.
+      // A string class name, not Process::class, which needs PHP 5.5.
+      if (method_exists('Symfony\Component\Process\Process', 'fromShellCommandline')) {
+        $this->process = Process::fromShellCommandline($command, $cd, NULL, $input, 0);
+      }
+      else {
+        $this->process = new Process($command, $cd, NULL, $input, 0);
+      }
       if (!getenv('UNISH_NO_TIMEOUTS')) {
         $this->process->setTimeout($this->timeout)
           ->setIdleTimeout($this->idleTimeout);
