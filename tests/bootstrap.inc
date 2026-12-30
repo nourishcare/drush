@@ -82,7 +82,7 @@ function unish_init() {
 
   // Cache dir lives outside the sandbox so that we get persistence across classes.
   define('UNISH_CACHE', UNISH_TMP . DIRECTORY_SEPARATOR . 'drush-cache');
-  putenv("CACHE_PREFIX=" . UNISH_CACHE);
+  unish_putenv('CACHE_PREFIX', UNISH_CACHE);
   // Wipe at beginning of run.
   if (file_exists(UNISH_CACHE)) {
     // TODO: We no longer clean up cache dir between runs. Much faster, but we
@@ -95,16 +95,31 @@ function unish_init() {
   }
 
   $home = UNISH_SANDBOX . DIRECTORY_SEPARATOR . 'home';
-  putenv("HOME=$home");
-  putenv("HOMEDRIVE=$home");
+  unish_putenv('HOME', $home);
+  unish_putenv('HOMEDRIVE', $home);
 
-  putenv('ETC_PREFIX=' . UNISH_SANDBOX);
-  putenv('SHARE_PREFIX=' . UNISH_SANDBOX);
-  putenv('TEMP=' . UNISH_TMP);
+  unish_putenv('ETC_PREFIX', UNISH_SANDBOX);
+  unish_putenv('SHARE_PREFIX', UNISH_SANDBOX);
+  unish_putenv('TEMP', UNISH_TMP);
 
   define('UNISH_USERGROUP', isset($GLOBALS['UNISH_USERGROUP']) ? $GLOBALS['UNISH_USERGROUP'] : NULL);
 
   define('UNISH_BACKEND_OUTPUT_DELIMITER', 'DRUSH_BACKEND_OUTPUT_START>>>%s<<<DRUSH_BACKEND_OUTPUT_END');
+}
+
+/**
+ * Sets an environment variable for this process and the commands it runs.
+ *
+ * Symfony Process 4 and later only pass on variables that are also in $_SERVER
+ * or $_ENV, so putenv() alone would leave drush running outside the sandbox.
+ */
+function unish_putenv($name, $value) {
+  putenv("$name=$value");
+  $_SERVER[$name] = $value;
+  // $_ENV wins over getenv() in Symfony Process, when variables_order fills it.
+  if (isset($_ENV[$name])) {
+    $_ENV[$name] = $value;
+  }
 }
 
 /**

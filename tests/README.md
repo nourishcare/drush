@@ -14,6 +14,16 @@ Advanced usage
 - Use an alternate version of Drupal: `UNISH_DRUPAL_MAJOR_VERSION=8 unish.sh ...`
 - Skip teardown (to examine test sites after a failure): `UNISH_DIRTY=1 unish.sh ...`
 
+Testing with Symfony 5.4
+---------
+`composer.json` pins Symfony 2.7 for development. To run the suite on Drupal 7 with
+Symfony 5.4 instead, use `tests/unish-docker.sh 5.4`. It needs Docker and leaves your
+checkout alone. The default `careplanner/php:latest` image isn't published: run
+`make build` in careplanner first, or set `UNISH_PHP_IMAGE`.
+
+Run the script with `4.4` as well to tell a Symfony 5.4 regression from a failure that
+was already there. PHPUnit options go after the version.
+
 Reuse by Drush Commandfiles
 -----------
 Drush commandfiles are encouraged to ship with PHPUnit test cases that
